@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scroll Cat — jumps off the chair</title>
+<style>
+  :root { --cream:#FEF8F1; --peach:#FAC1A8; --coral:#D66B4E; --sky:#4D6BB5; --ground-h:96px; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { background:var(--cream); font-family:'Space Grotesk', system-ui, sans-serif; color:var(--sky); }
+
+  .page { height:400vh; position:relative; }
+  .step { position:absolute; left:0; right:0; text-align:center; padding:0 24px; transform:translateY(-50%); }
+  .step h2 { font-size:clamp(28px,5vw,56px); line-height:1.15; max-width:15ch; margin:0 auto 12px; }
+  .step p  { color:#71717B; font-size:clamp(14px,1.6vw,18px); }
+  .step:nth-child(1){ top:16vh; } .step:nth-child(2){ top:96vh; } .step:nth-child(3){ top:176vh; } .step:nth-child(4){ top:290vh; }
+
+  .stage { position:fixed; left:0; right:0; bottom:0; height:calc(var(--ground-h) + 420px); pointer-events:none; overflow:hidden; }
+  .ground { position:absolute; left:0; right:0; bottom:0; height:var(--ground-h); background:linear-gradient(#FFEFE4, var(--peach)); border-top:2px solid var(--coral); }
+  .prints { position:absolute; bottom:calc(var(--ground-h) - 34px); height:24px; overflow:hidden; white-space:nowrap; font-size:18px; letter-spacing:38px; opacity:.4; width:0; left:0; }
+  .goal { position:absolute; right:22px; bottom:calc(var(--ground-h) - 6px); font-size:44px; }
+  #scene { position:absolute; left:0; overflow:visible; }
+
+  .lid { transform-box:fill-box; transform-origin:50% 0%; animation:blink 5.5s infinite; }
+  @keyframes blink { 0%,93%,100%{ transform:scaleY(0);} 96%{ transform:scaleY(1);} }
+
+  .hud { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#fff; border:1px solid #D66B4E55; border-radius:999px; padding:8px 18px; font-size:13px; color:#71717B; display:flex; gap:14px; align-items:center; z-index:5; white-space:nowrap; }
+  .bar { width:120px; height:6px; background:#FFEFEE; border-radius:999px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--coral); }
+</style>
+</head>
+<body>
+
+<div class="hud"><span>Scroll to wake the cat</span><div class="bar"><i id="bar"></i></div></div>
+
+<div class="page">
+  <div class="step"><h2>Shhh… the cat is napping</h2><p>Scroll down gently ↓</p></div>
+  <div class="step"><h2>She's about to jump</h2><p>Keep scrolling…</p></div>
+  <div class="step"><h2>Boing! Off the chair</h2><p>Scroll back up and she hops back on.</p></div>
+  <div class="step"><h2>Now we walk together</h2><p>Keep going →</p></div>
+</div>
+
+<div class="stage" aria-hidden="true">
+  <div class="ground"></div>
+  <div class="prints" id="prints">🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾🐾</div>
+  <div class="goal">🧶</div>
+
+  <svg id="scene" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+      <radialGradient id="irisG" cx=".45" cy=".35" r=".8">
+        <stop offset="0" stop-color="#B7CB73"/><stop offset=".6" stop-color="#89A94F"/><stop offset="1" stop-color="#587B33"/>
+      </radialGradient>
+    </defs>
+
+    <ellipse cx="108" cy="331" rx="78" ry="6" fill="#7a3d22" opacity=".25" filter="url(#soft)"/>
+
+    <!-- office chair (rolls back a little when she pushes off) -->
+    <g id="chair" stroke="#3a2d25" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#4a4f57" stroke-width="5" fill="none">
+        <path d="M106 268 L106 304"/>
+        <path d="M106 304 L50 322 M106 304 L162 322 M106 304 L78 326 M106 304 L136 326 M106 304 L106 328"/>
+      </g>
+      <g fill="#2a2e34" stroke="none">
+        <circle cx="50" cy="325" r="5"/><circle cx="162" cy="325" r="5"/><circle cx="78" cy="328" r="5"/><circle cx="136" cy="328" r="5"/><circle cx="106" cy="329" r="5"/>
+      </g>
+      <rect x="92" y="262" width="28" height="14" rx="4" fill="#3b4048"/>
+      <rect x="24" y="118" width="26" height="140" rx="12" fill="#E58A2E"/>
+      <rect x="31" y="258" width="12" height="14" rx="3" fill="#3b4048"/>
+      <rect x="34" y="248" width="142" height="20" rx="10" fill="#2F343B"/>
+      <path d="M44 252 H168" stroke="#4a5059" stroke-width="2"/>
+    </g>
+
+    <ellipse id="shadow" cx="150" cy="331" rx="86" ry="6" fill="#7a3d22" opacity="0" filter="url(#soft)"/>
+
+    <g id="cat">
+      <g id="tail"></g>
+      <g id="farHind"></g>
+      <g id="farFront"></g>
+      <g id="body"></g>
+      <g id="nearHind"></g>
+      <g id="nearFront"></g>
+
+      <g id="head">
+        <path d="M-31 -14 C-38 -30 -37 -44 -31 -55 C-20 -50 -11 -42 -6 -31 Z" fill="#EBB87F" stroke="#B5814F" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M-28 -19 C-31 -31 -30 -41 -27 -48 C-20 -44 -14 -38 -11 -31 Z" fill="#EEAC95"/>
+        <path d="M-27 -26 q2 -8 4 -13 M-22 -24 q2 -6 3 -10" stroke="#F8EDDD" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>
+        <path d="M31 -14 C38 -30 37 -44 31 -55 C20 -50 11 -42 6 -31 Z" fill="#EBB87F" stroke="#B5814F" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M28 -19 C31 -31 30 -41 27 -48 C20 -44 14 -38 11 -31 Z" fill="#EEAC95"/>
+        <path d="M27 -26 q-2 -8 -4 -13 M22 -24 q-2 -6 -3 -10" stroke="#F8EDDD" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>
+
+        <path d="M-33 -4 C-35 -24 -19 -35 0 -35 C19 -35 35 -24 33 -4 C33 13 21 27 0 28 C-21 27 -33 13 -33 -4 Z" fill="#EBB87F"/>
+        <path d="M-4 -34 C-3.5 -20 -7 -8 -10 4 L10 4 C7 -8 3.5 -20 4 -34 Z" fill="#F8EDDD"/>
+        <path d="M-23 8 C-19 0 -9 0 0 5 C9 0 19 0 23 8 C27 19 13 28 0 28 C-13 28 -27 19 -23 8 Z" fill="#F8EDDD"/>
+        <g fill="#D3844B">
+          <path d="M0 -35 C2 -29 2 -24 0 -19 C-2 -24 -2 -29 0 -35 Z"/>
+          <path d="M-9 -33 C-6 -28 -6 -23 -9 -18 C-11 -23 -11 -28 -9 -33 Z"/>
+          <path d="M9 -33 C6 -28 6 -23 9 -18 C11 -23 11 -28 9 -33 Z"/>
+          <path d="M-33 -3 C-28 -5 -24 -3 -21 0 C-25 1 -29 0 -33 -3 Z"/>
+          <path d="M-32 6 C-28 4 -24 5 -22 8 C-26 8 -29 8 -32 6 Z"/>
+          <path d="M33 -3 C28 -5 24 -3 21 0 C25 1 29 0 33 -3 Z"/>
+          <path d="M32 6 C28 4 24 5 22 8 C26 8 29 8 32 6 Z"/>
+        </g>
+        <path d="M-33 -4 C-35 -24 -19 -35 0 -35 C19 -35 35 -24 33 -4 C33 13 21 27 0 28 C-21 27 -33 13 -33 -4 Z" fill="none" stroke="#B5814F" stroke-width="1.2" stroke-linejoin="round"/>
+
+        <g transform="translate(-16 -5)">
+          <ellipse rx="8.6" ry="9" fill="#FFFBF2" stroke="#B5814F" stroke-width=".8"/>
+          <circle cx="1.4" cy="0.4" r="6.7" fill="url(#irisG)"/><ellipse cx="1.6" cy="0.4" rx="3" ry="4.8" fill="#201b0b"/>
+          <circle cx="-.4" cy="-2.6" r="1.9" fill="#fff"/><circle cx="3.6" cy="2.6" r=".9" fill="#fff" opacity=".7"/>
+          <ellipse class="lid" rx="8.8" ry="9.2" fill="#EBB87F"/>
+          <path d="M-8.4 -2.5 C-6 -9.5 6 -9.5 8.4 -2.5" fill="none" stroke="#7d5330" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(16 -5)">
+          <ellipse rx="8.6" ry="9" fill="#FFFBF2" stroke="#B5814F" stroke-width=".8"/>
+          <circle cx="1.4" cy="0.4" r="6.7" fill="url(#irisG)"/><ellipse cx="1.6" cy="0.4" rx="3" ry="4.8" fill="#201b0b"/>
+          <circle cx="-.4" cy="-2.6" r="1.9" fill="#fff"/><circle cx="3.6" cy="2.6" r=".9" fill="#fff" opacity=".7"/>
+          <ellipse class="lid" rx="8.8" ry="9.2" fill="#EBB87F"/>
+          <path d="M-8.4 -2.5 C-6 -9.5 6 -9.5 8.4 -2.5" fill="none" stroke="#7d5330" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+
+        <path d="M-4.6 5.6 C-2 4 2 4 4.6 5.6 C3.6 9 1.6 11 0 11.6 C-1.6 11 -3.6 9 -4.6 5.6 Z" fill="#D79176" stroke="#B56B58" stroke-width=".6" stroke-linejoin="round"/>
+        <path d="M0 11.6 L0 15 M0 15 C-3 19.5 -9 19.5 -11.6 15 M0 15 C3 19.5 9 19.5 11.6 15" fill="none" stroke="#8a5a3a" stroke-width="1.2" stroke-linecap="round"/>
+        <g stroke="#B99468" stroke-width=".85" fill="none" stroke-linecap="round" opacity=".85">
+          <path d="M-14 9 C-26 6 -38 4 -50 3"/><path d="M-15 12 C-28 12 -40 13 -52 15"/><path d="M-14 15 C-25 18 -35 22 -46 26"/>
+          <path d="M14 9 C26 6 38 4 50 3"/><path d="M15 12 C28 12 40 13 52 15"/><path d="M14 15 C25 18 35 22 46 26"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script>
+/* ============================================================
+   Scroll Cat — puppet rig
+   A bendable spine (4 bones), IK legs, a wavy tail and a head,
+   posed by scroll progress: sit → crouch → leap → land → walk.
+   ============================================================ */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+const scene = $('scene'), catG = $('cat'), headG = $('head'), chair = $('chair'), shadow = $('shadow');
+const prints = $('prints'), bar = $('bar');
+
+const OL = '#B5814F', BASE = '#EBB87F', FAR = '#D9A46B', DARK = '#D3844B', CREAM = '#FBEEDC', CREAM2 = '#F8EDDD', OW = 1.25;
+const H = 340, GY = 330, SEAT = 250;              // scene height, ground y, seat-top y (world units)
+const LEN = [30, 32, 34, 22], RAD = [29, 27, 25, 27, 14];   // spine bones + thickness
+const FL1 = 44, FL2 = 44, HL1 = 46, HL2 = 48;     // leg bone lengths
+
+/* ---------- drawing helpers ---------- */
+const mk = (tag, parent, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+function makeLimb(group, n, fill, colors, outline = true) {
+  const ol = outline ? mk('g', group, {}) : null, fl = mk('g', group, {});
+  const L = { oS: [], fS: [], oJ: [], fJ: [] };
+  for (let i = 0; i < n - 1; i++) { if (outline) L.oS.push(mk('polygon', ol, { fill: OL })); L.fS.push(mk('polygon', fl, { fill: colors ? colors[i] : fill })); }
+  for (let i = 0; i < n; i++)     { if (outline) L.oJ.push(mk('circle', ol, { fill: OL }));    L.fJ.push(mk('circle', fl, { fill: colors ? colors[Math.min(i, n - 2)] : fill })); }
+  L.outline = outline; return L;
+}
+const quad = (x1, y1, r1, x2, y2, r2) => {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  return `${x1 + nx * r1},${y1 + ny * r1} ${x2 + nx * r2},${y2 + ny * r2} ${x2 - nx * r2},${y2 - ny * r2} ${x1 - nx * r1},${y1 - ny * r1}`;
+};
+function setLimb(L, pts, radii) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    if (L.outline) L.oS[i].setAttribute('points', quad(x1, y1, radii[i] + OW, x2, y2, radii[i + 1] + OW));
+    L.fS[i].setAttribute('points', quad(x1, y1, radii[i], x2, y2, radii[i + 1]));
+  }
+  for (let i = 0; i < pts.length; i++) {
+    if (L.outline) { const e = L.oJ[i]; e.setAttribute('cx', pts[i][0]); e.setAttribute('cy', pts[i][1]); e.setAttribute('r', radii[i] + OW); }
+    const f = L.fJ[i]; f.setAttribute('cx', pts[i][0]); f.setAttribute('cy', pts[i][1]); f.setAttribute('r', radii[i]);
+  }
+}
+function paw(group) {
+  const g = mk('g', group, {});
+  mk('ellipse', g, { rx: 8.6, ry: 4.8, fill: CREAM, stroke: OL, 'stroke-width': 1.1 });
+  mk('path', g, { d: 'M2 -3.2 v4.8 M6 -3 v4.6', stroke: '#D9B98F', 'stroke-width': .9, fill: 'none', 'stroke-linecap': 'round' });
+  return g;
+}
+function ik(a, b, l1, l2, bend) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const d = Math.min(Math.max(Math.hypot(dx, dy), Math.abs(l1 - l2) + 0.01), l1 + l2 - 0.01);
+  const ang = Math.atan2(dy, dx) + bend * Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d));
+  return [a[0] + l1 * Math.cos(ang), a[1] + l1 * Math.sin(ang)];
+}
+const leaf = (o, dv, pv, len, w, bend) => {
+  const P = (a, b) => `${(o[0] + dv[0] * a + pv[0] * b).toFixed(1)} ${(o[1] + dv[1] * a + pv[1] * b).toFixed(1)}`;
+  return `M${P(0, 0)} C${P(len * .3, w)} ${P(len * .7, w + bend)} ${P(len, bend)} C${P(len * .7, -w + bend)} ${P(len * .3, -w)} ${P(0, 0)} Z`;
+};
+
+/* ---------- build the rig ---------- */
+const spine = makeLimb($('body'), 5, BASE);
+const belly = makeLimb($('body'), 4, CREAM2, null, false);
+const patch = mk('circle', $('body'), { fill: CREAM2 });
+const stripeG = mk('g', $('body'), { fill: DARK });
+const stripes = Array.from({ length: 14 }, () => mk('path', stripeG, {}));
+const stripeSpec = [ // [segment, t, length scale, width, bend]
+  [0, .25, 1.05, 4.2, -2], [0, .75, 1.2, 4.6, -2], [1, .25, 1.25, 5, -2], [1, .75, 1.25, 5, -1],
+  [2, .25, 1.15, 4.6, -1], [2, .75, 1.1, 4.2, 0], [3, .3, 1.0, 3.8, 1], [3, .8, .8, 3.2, 2],
+];
+const LEGS = {
+  farHind:   { limb: makeLimb($('farHind'),   4, FAR),  r: [11, 6, 4.6, 4.6], front: false, far: true },
+  farFront:  { limb: makeLimb($('farFront'),  4, FAR),  r: [8, 5.6, 4.4, 4.4], front: true,  far: true },
+  nearHind:  { limb: makeLimb($('nearHind'),  4, BASE), r: [13.5, 7, 5, 5],   front: false, far: false },
+  nearFront: { limb: makeLimb($('nearFront'), 4, BASE), r: [9, 6, 4.8, 4.8],  front: true,  far: false },
+};
+for (const k in LEGS) LEGS[k].paw = paw($(k));
+
+const TAIL_N = 11;
+const tailColors = Array.from({ length: TAIL_N - 1 }, (_, i) => i >= TAIL_N - 3 ? DARK : (i % 2 ? DARK : BASE));
+const tail = makeLimb($('tail'), TAIL_N, null, tailColors);
+
+/* ---------- skeleton kinematics ---------- */
+function fk(pel, ang) {
+  const P = [pel];
+  for (let i = 0; i < 4; i++) P.push([P[i][0] + LEN[i] * Math.cos(ang[i]), P[i][1] + LEN[i] * Math.sin(ang[i])]);
+  return P;
+}
+const dirOf = (a) => [Math.cos(a), Math.sin(a)], nrmOf = (a) => [-Math.sin(a), Math.cos(a)];   // n = belly side
+const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
+function hipsOf(pel, ang) {
+  const S = fk(pel, ang), d0 = dirOf(ang[0]), n0 = nrmOf(ang[0]), d3 = dirOf(ang[3]), n3 = nrmOf(ang[3]);
+  return { S,
+    nearHind: add(S[0], n0, 6),            farHind: add(add(S[0], n0, 4), d0, 10),
+    nearFront: add(S[3], n3, 7),           farFront: add(add(S[3], n3, 5), d3, -4) };
+}
+
+/* ---------- poses (world units; ground y = 330, seat top y = 250) ---------- */
+const WALK_Y = GY - 86;
+const STRIDE = 46, LIFT = 14, DUTY = 0.62;
+const REST = { nearHind: -6, farHind: 8, nearFront: 104, farFront: 90 };
+const HOFF = { nearHind: 0.0, farHind: 0.5, nearFront: 0.25, farFront: 0.75 };   // lateral-sequence walk
+
+function gaitFoot(ph, x, amp) {
+  const t = ((ph % 1) + 1) % 1;
+  if (t < DUTY) return [x + amp * STRIDE * (0.5 - t / DUTY), GY];
+  const s = (t - DUTY) / (1 - DUTY), e = 0.5 - 0.5 * Math.cos(Math.PI * s);
+  return [x + amp * STRIDE * (-0.5 + e), GY - amp * LIFT * Math.sin(Math.PI * s)];
+}
+
+const POSE_SIT = { pel: [112, 224], ang: [-0.8, -1.0, -1.15, -1.25], hrot: 0, flat: 1,
+  tail: { a0: 0.35, curl: -0.13, amp: 1 },
+  feet: { nearHind: [150, SEAT - 1], farHind: [136, SEAT - 1], nearFront: [172, SEAT - 1], farFront: [158, SEAT - 1] } };
+const POSE_CROUCH = { pel: [126, 222], ang: [-0.08, -0.14, -0.22, -0.34], hrot: 0.16, flat: 1,
+  tail: { a0: Math.PI + 0.45, curl: 0.1, amp: 1.4 },
+  feet: { nearHind: [140, SEAT - 1], farHind: [126, SEAT - 1], nearFront: [238, SEAT - 1], farFront: [222, SEAT - 1] } };
+
+function flightPose(u) {            // u: 0 = take-off, 1 = touch-down
+  const T = [148, 206], Ld = [xLand, WALK_Y];
+  const k = u;
+  const pel = [lerp(T[0], Ld[0], k), lerp(T[1], Ld[1], k) - 74 * 4 * k * (1 - k)];
+  const a = lerp(-0.62, 0.30, smooth(0, 1, k));
+  const ang = [a - 0.1, a - 0.03, a + 0.03, a + 0.1];
+  const hp = hipsOf(pel, ang);
+  const fr = lerp2([64, 8], [30, 79], smooth(0.25, 1, k)), hr = lerp2([-58, 24], [-6, 80], smooth(0.2, 1, k));
+  return { pel, ang, hrot: a * 0.7, flat: 0,
+    tail: { a0: Math.PI + a * 0.6 - 0.2, curl: 0.06, amp: 0.6 },
+    feet: { nearFront: add(hp.nearFront, fr), farFront: add(hp.farFront, [fr[0] - 12, fr[1]]),
+            nearHind: add(hp.nearHind, hr),   farHind: add(hp.farHind, [hr[0] - 10, hr[1]]) } };
+}
+
+function walkPose(x, phase, amp) {
+  const bob = amp * 1.8 * Math.cos(Math.PI * 4 * phase);
+  const w = (i) => amp * 0.03 * Math.sin(Math.PI * 4 * phase + i * 0.9);
+  const pel = [x, WALK_Y + bob], ang = [w(0), w(1), w(2), w(3)];
+  const feet = {};
+  for (const k in REST) feet[k] = gaitFoot(HOFF[k] + phase, x + REST[k], amp);
+  return { pel, ang, hrot: amp * 0.05 * Math.sin(Math.PI * 2 * phase), flat: 0, tail: { a0: Math.PI - 0.5, curl: 0.17, amp: 1 }, feet };
+}
+
+function blend(A, B, k) {
+  const out = { pel: lerp2(A.pel, B.pel, k), ang: A.ang.map((v, i) => lerp(v, B.ang[i], k)), hrot: lerp(A.hrot, B.hrot, k), flat: lerp(A.flat, B.flat, k),
+    tail: { a0: lerp(A.tail.a0, B.tail.a0, k), curl: lerp(A.tail.curl, B.tail.curl, k), amp: lerp(A.tail.amp, B.tail.amp, k) }, feet: {} };
+  for (const f in A.feet) out.feet[f] = lerp2(A.feet[f], B.feet[f], k);
+  return out;
+}
+
+/* ---------- timeline (scroll progress p: 0..1) ---------- */
+const T = { sit: 0.05, crouch: 0.09, push: 0.115, land: 0.205, walk: 0.255 };
+let xLand = 330, xEnd = 900, Wu = 1000, S = 1;
+let phase = 0, amp = 0, flipF = 1, dirF = 1, lastX = null, lastMove = 0, lastT = performance.now(), curP = 0, curX = 0;
+
+function poseAt(p) {
+  const walkX = p < T.walk ? xLand : lerp(xLand, xEnd, (p - T.walk) / (1 - T.walk));
+  curX = walkX;
+  if (p < T.sit) return POSE_SIT;
+  if (p < T.crouch) return blend(POSE_SIT, POSE_CROUCH, smooth(T.sit, T.crouch, p));
+  if (p < T.push) return blend(POSE_CROUCH, flightPose(0), smooth(T.crouch, T.push, p));
+  if (p < T.land) return flightPose((p - T.push) / (T.land - T.push));
+  const wk = walkPose(walkX, phase, Math.max(amp, 0));
+  if (p < T.walk) return blend(flightPose(1), wk, smooth(T.land, T.walk, p));
+  return wk;
+}
+
+/* ---------- render ---------- */
+function render(p, now) {
+  const P = poseAt(p), hp = hipsOf(P.pel, P.ang), Sp = hp.S;
+  const tNow = (now || performance.now()) / 1000;
+
+  // spine + belly + patch + stripes
+  setLimb(spine, Sp, RAD);
+  const bel = [0, 1, 2, 3].map((i) => add(Sp[i], nrmOf(P.ang[Math.min(i, 3)]), RAD[i] - 9));
+  setLimb(belly, bel, [8, 8, 8, 9]);
+  const d0 = dirOf(P.ang[0]), n0 = nrmOf(P.ang[0]);
+  const pc = add(add(Sp[0], d0, -6), n0, -8);
+  patch.setAttribute('cx', pc[0]); patch.setAttribute('cy', pc[1]); patch.setAttribute('r', 11);
+  stripeSpec.forEach(([i, t, ls, w, bend], idx) => {
+    const a = (P.ang[i] + P.ang[Math.min(i + 1, 3)]) / 2, d = dirOf(a), n = nrmOf(a);
+    const R = lerp(RAD[i], RAD[i + 1], t), base = lerp2(Sp[i], Sp[i + 1], t);
+    const o = add(base, n, -(R - 2));
+    const dv = [n[0] * 0.95 + d[0] * -0.25, n[1] * 0.95 + d[1] * -0.25];
+    stripes[idx].setAttribute('d', leaf(o, dv, d, R * ls, w, bend));
+  });
+  // rump stripes (horizontal bands on the haunch)
+  [-9, 5].forEach((off, j) => {
+    const o = add(add(Sp[0], d0, -(RAD[0] - 3)), n0, off);
+    stripes[8 + j].setAttribute('d', leaf(o, d0, n0, 15, 3.4, 2));
+  });
+  for (let j = 10; j < stripes.length; j++) stripes[j].setAttribute('d', '');
+
+  // legs
+  for (const k in LEGS) {
+    const o = LEGS[k], hip = hp[k], p = P.feet[k];
+    if (o.front) {
+      const wrist = [p[0], p[1] - 15], elbow = ik(hip, wrist, FL1, FL2, +1);
+      setLimb(o.limb, [hip, elbow, wrist, p], o.r);
+    } else {
+      const ho = lerp2([-10, -26], [-24, -4], P.flat), hock = [p[0] + ho[0], p[1] + ho[1]], knee = ik(hip, hock, HL1, HL2, -1);
+      setLimb(o.limb, [hip, knee, hock, p], o.r);
+    }
+    const lifted = p[1] < GY - 2 && p[1] < SEAT - 2 ? 1 : 0;
+    o.paw.setAttribute('transform', `translate(${(p[0] + 3).toFixed(1)} ${(p[1] - 2).toFixed(1)}) rotate(${(o.front ? -8 : 4) * (lifted ? 1.4 : 1)})`);
+  }
+
+  // head
+  const d3 = dirOf(P.ang[3]), hc = add(Sp[4], d3, 22);
+  headG.setAttribute('transform', `translate(${hc[0].toFixed(1)} ${hc[1].toFixed(1)}) rotate(${(P.hrot * 57.3).toFixed(1)}) scale(1.1)`);
+
+  // tail: travelling wave along its length
+  const tb = add(add(Sp[0], d0, -(RAD[0] - 8)), n0, -6), tp = [tb], tr = [];
+  let ang = P.tail.a0, x = tb[0], y = tb[1];
+  for (let i = 0; i < TAIL_N - 1; i++) {
+    ang += P.tail.curl + 0.05 * P.tail.amp * Math.sin(tNow * 1.6 - i * 0.7) + amp * 0.06 * Math.sin(phase * Math.PI * 2 - i * 0.8);
+    x += Math.cos(ang) * 13; y += Math.sin(ang) * 13; tp.push([x, y]);
+  }
+  for (let i = 0; i < TAIL_N; i++) tr.push(6.6 - i * 0.22);
+  setLimb(tail, tp, tr);
+
+  // facing: she turns around only once she's walking; sitting/leaping always face right
+  const wantF = p > T.walk + 0.02 ? dirF : 1;
+  flipF += (wantF - flipF) * 0.4;
+  const px = Sp[0][0] + 40;
+  catG.setAttribute('transform', Math.abs(flipF - 1) < 0.01 ? '' : `translate(${px} 0) scale(${flipF.toFixed(3)} 1) translate(${-px} 0)`);
+
+  // chair rolls back when she pushes off; shadow fades in with the landing
+  chair.setAttribute('transform', `translate(${(-16 * smooth(T.push, T.push + 0.03, p)).toFixed(1)} 0)`);
+  const hgt = Math.max(0, WALK_Y - P.pel[1]);
+  shadow.setAttribute('cx', Sp[0][0] + 50);
+  shadow.setAttribute('opacity', (p > T.push ? 0.24 * clamp(1 - hgt / 130) : 0).toFixed(3));
+  const ex = Math.max(curX - 20, 0) * S;
+  prints.style.width = (p > T.walk ? ex - xLand * S : 0) + 'px'; prints.style.left = (xLand * S) + 'px';
+  bar.style.width = (p * 100) + '%';
+}
+
+/* ---------- scroll wiring ---------- */
+function layout() {
+  S = clamp(innerWidth / 640, 0.6, 1.05);
+  Wu = innerWidth / S;
+  scene.setAttribute('viewBox', `0 0 ${Wu} ${H}`);
+  scene.style.width = innerWidth + 'px'; scene.style.height = (H * S) + 'px';
+  scene.style.bottom = `calc(var(--ground-h) - ${(H - GY) * S}px)`;
+  xLand = Math.min(330, Wu * 0.42); xEnd = Math.max(xLand + 90, Wu - 190);
+}
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? clamp(scrollY / max) : 0;
+  const before = curX; poseAt(p);                 // updates curX
+  if (lastX !== null && p >= T.walk - 0.001) {
+    const dx = curX - lastX;
+    if (Math.abs(dx) > 0.001) { phase += Math.abs(dx) / (STRIDE / DUTY); dirF = dx > 0 ? 1 : -1; amp = 1; lastMove = performance.now(); }
+  }
+  if (p < T.walk) { amp = 0; }
+  lastX = curX; curP = p;
+  render(p);
+}
+function loop(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+  if (curP >= T.walk && now - lastMove > 140 && amp > 0) amp = Math.max(0, amp - dt * 4);
+  render(curP, now);
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', () => { layout(); onScroll(); });
+window.addEventListener('scroll', onScroll, { passive: true });
+window.__render = (p) => { curP = p; render(p); };      // for debugging: __render(0.1)
+layout(); onScroll(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

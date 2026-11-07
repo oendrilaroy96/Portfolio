@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Raleway:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Space+Grotesk:wght@300..700&display=swap');
+
+@font-face {
+  font-family: 'Wilkysta';
+  src: url('./assets/wilkysta.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* "What I Do" overlapping stack — desktop/tablet only */
+@media (min-width: 768px) {
+  /* All cards forced to the same (largest) height */
+  .wid-equal-card {
+    height: 300px;
+  }
+  /* Absolute-positioned stage the cards spread within */
+  .wid-stage {
+    position: relative;
+    height: 400px;
+  }
+}
+
+.background {
+  position: relative;
+  background-color: #FAF6EF;
+  background-size: 32px 32px;
+  background-image:
+    repeating-linear-gradient(to right, #f4ede4, #f4ede4 1px, transparent 1px, transparent 32px),
+    repeating-linear-gradient(to bottom, #f4ede4, #f4ede4 1px, transparent 1px, transparent 32px);
+}
+
+/* Hero typewriter headline — a plain on/off blink (no fade, no scale), kept
+   slow and minimal so it reads as a cursor, not a decoration. */
+@keyframes typewriter-blink {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.85em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  animation: typewriter-blink 1s step-start infinite;
+}
+
+/* Cursor spotlight — a second copy of the grid lines, in peach, revealed
+   only where the mask's circle sits (tracks --mx/--my, set from JS on
+   mousemove). Recolors the checks themselves under the cursor rather than
+   washing a translucent tint over them. Isolated in its own absolutely
+   positioned layer (behind a z-[1] wrapper around all real page content in
+   App.tsx) so masking it can never clip actual content. */
+.cursor-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: 32px 32px;
+  background-image:
+    repeating-linear-gradient(to right, #F6C7A3, #F6C7A3 1px, transparent 1px, transparent 32px),
+    repeating-linear-gradient(to bottom, #F6C7A3, #F6C7A3 1px, transparent 1px, transparent 32px);
+  -webkit-mask-image: radial-gradient(120px circle at var(--mx, -9999px) var(--my, -9999px), black 90%, transparent 100%);
+  mask-image: radial-gradient(120px circle at var(--mx, -9999px) var(--my, -9999px), black 90%, transparent 100%);
+}
+
+/* Scoped grid background for the About page collage (Framer reference uses a
+   full grid, not just vertical stripes, on this page only). */
+.about-bg {
+  background-color: #FAF6EF;
+  background-size: 32px 32px;
+  background-image:
+    repeating-linear-gradient(to right, #FFEFEe, #FFEFEe 1.6px, transparent 1.6px, transparent 32px),
+    repeating-linear-gradient(to bottom, #FFEFEe, #FFEFEe 1.6px, transparent 1.6px, transparent 32px);
+}
+
+/* Hero cat (SittingCat): gentle tail swish and blink */
+.sitting-cat__tail { transform-box: view-box; transform-origin: 4.5px -1.2px; animation: cat-tail 3.2s ease-in-out infinite; }
+.sitting-cat__eyes { transform-box: view-box; transform-origin: 0 -21.7px; animation: cat-blink 4.5s infinite; }
+@keyframes cat-tail { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes cat-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { .sitting-cat__tail, .sitting-cat__eyes { animation: none; } }
+
+/* ---------- cat paw on primary buttons (see design-system/catPaw.ts) ---------- */
+.cp { --cp-press: 0; --cp-lift: 0; }
+.cp .cp__btn {
+  position: relative;
+  z-index: 2;
+  transition-property: background-color, color, opacity;
+  /* raised look: a darker edge under the button that shrinks when it is pressed */
+  box-shadow: 0 calc(4px - var(--cp-press) * 3px) 0 #9A523C, 0 10px 18px -12px rgb(0 0 0 / 0.35);
+  transform: translateY(calc(var(--cp-press) * 3px - var(--cp-lift) * 5px)) rotate(calc(var(--cp-lift) * -1.5deg));
+}
+.cp .cp__btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #9A523C; }
+.cp__svg {
+  position: absolute;
+  left: -120px;
+  top: -120px;
+  width: calc(100% + 240px);
+  height: calc(100% + 240px);
+  pointer-events: none;
+  overflow: visible;
+}
+.cp__svg--back { z-index: 1; }
+.cp__svg--front { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .cp__svg { display: none; } }
