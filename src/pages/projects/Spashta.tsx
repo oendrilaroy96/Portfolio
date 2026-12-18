@@ -30,7 +30,7 @@ const Spashta = () => {
 
     return (
         <>
-        <div className="pt-32 px-6 xs:px-4 md:px-16 max-w-[1280px] w-full mx-auto">
+        <div className="pt-32 px-6 xs:px-4 md:px-16 max-w-[1152px] w-full mx-auto">
             <Heading level={1} colorClassName="text-coral-text" className="text-center w-full pb-12">
                 Spashta
             </Heading>

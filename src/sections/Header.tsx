@@ -73,7 +73,7 @@ const Header = () => {
 
     return (
         <div
-            className={`${isSuperatom ? 'absolute top-0 inset-x-0' : 'relative'} z-[100] w-full flex justify-between items-center md:grid md:grid-cols-3 h-20 px-6 xs:px-4 md:px-16 max-w-[1280px] mx-auto py-4 transition-all`}
+            className={`${isSuperatom ? 'absolute top-0 inset-x-0' : 'relative'} z-[100] w-full flex justify-between items-center md:grid md:grid-cols-3 h-20 px-6 xs:px-4 md:px-16 max-w-[1152px] mx-auto py-4 transition-all`}
         >
             {/* Left Navigation (Desktop / Tablet) */}
             <nav className='hidden md:flex items-center justify-start'>

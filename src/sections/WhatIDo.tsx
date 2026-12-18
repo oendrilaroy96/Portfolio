@@ -116,7 +116,7 @@ const WhatIDo = () => {
     }, []);
 
     return (
-        <section ref={ref} id="what-i-do" className="w-full max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 py-16 md:pt-12 md:pb-20 overflow-hidden">
+        <section ref={ref} id="what-i-do" className="w-full max-w-[1152px] mx-auto px-6 xs:px-4 md:px-16 py-16 md:pt-12 md:pb-20 overflow-hidden">
             <h2 className="text-center font-wilkysta text-4xl xs:text-3xl md:text-[40px] text-spring-sky mb-12">
                 What I Do
             </h2>

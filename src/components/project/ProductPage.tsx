@@ -26,16 +26,16 @@ const ProductPage = (p: ProductPageProps) => {
     usePageMeta(p.metaTitle, p.metaDescription);
     return (
         <div>
-            <section className="pt-24 md:pt-28 px-6 xs:px-4 md:px-16 max-w-[1280px] mx-auto flex flex-col gap-6">
+            <section className="pt-24 md:pt-28 px-6 xs:px-4 md:px-16 max-w-[1152px] mx-auto flex flex-col gap-6">
                 <Eyebrow>{p.eyebrow}</Eyebrow>
                 <Heading level={1} className="md:!leading-[80px]">{p.title}</Heading>
             </section>
 
-            <motion.div {...fadeUp} className="w-full max-w-[1280px] mx-auto mt-10 md:mt-14 px-6 xs:px-4 md:px-16">
+            <motion.div {...fadeUp} className="w-full max-w-[1152px] mx-auto mt-10 md:mt-14 px-6 xs:px-4 md:px-16">
                 <img src={p.heroImage} alt={p.heroAlt} className="w-full h-fit rounded-2xl border border-[#e4e3de]" />
             </motion.div>
 
-            <div className="max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-12 xl:gap-20">
+            <div className="max-w-[1152px] mx-auto px-6 xs:px-4 md:px-16 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-12 xl:gap-20">
                 <aside className="flex flex-col gap-5 pt-10 pb-6 lg:sticky lg:top-0 lg:self-start lg:h-fit">
                     <p className="font-grotesk uppercase text-[#6b6962] text-[11px] tracking-[0.15em]">Project Facts</p>
                     <div className="flex flex-col gap-4">

@@ -194,7 +194,7 @@ const Testimonials = () => {
     if (len === 0) return null;
 
     return (
-        <section id="testimonials" className="relative w-full max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 py-10 md:pt-20 md:pb-32 overflow-hidden">
+        <section id="testimonials" className="relative w-full max-w-[1152px] mx-auto px-6 xs:px-4 md:px-16 py-10 md:pt-20 md:pb-32 overflow-hidden">
             <h2 className="text-center font-wilkysta text-4xl xs:text-3xl md:text-[40px] text-spring-sky mb-12 md:mb-14">
                 {len === 1 ? 'What My Client Says' : 'What Clients Say'}
             </h2>

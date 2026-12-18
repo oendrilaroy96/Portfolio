@@ -18,7 +18,7 @@ const Footer = () => {
         <>
         <FooterCat />
         <footer id="contact" className="relative w-full overflow-hidden bg-[#FAE8C1] px-6 xs:px-4 md:px-16 pt-16 md:pt-24 pb-6">
-            <div className="mx-auto w-full max-w-[1152px]">
+            <div className="mx-auto w-full max-w-[1024px]">
             {/* Top row: headline + button (left)  |  blurb + links (right) —
                 centred as a single column on mobile, matching every other
                 section's mobile treatment; back to the original left/right
