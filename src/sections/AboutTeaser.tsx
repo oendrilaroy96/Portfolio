@@ -22,7 +22,7 @@ const STATS = [
 
 const AboutTeaser = () => {
     return (
-        <section id="about" className="w-full px-6 xs:px-4 md:px-16 py-10 md:pt-10 md:pb-16 overflow-hidden">
+        <section id="about" className="w-full max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 py-10 md:pt-10 md:pb-16 overflow-hidden">
             <h2 className="text-center font-wilkysta text-4xl xs:text-3xl md:text-[40px] text-spring-sky mb-12">
                 About Me
             </h2>
@@ -32,7 +32,7 @@ const AboutTeaser = () => {
                 against — `items-center` only centers items within their own row,
                 so the image (row 1) centers against just the text block (row 1),
                 never against the button (row 2). */}
-            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-[300px_1fr] gap-10 md:gap-16 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-10 md:gap-16 items-center">
                 <div className="relative w-full max-w-[280px] md:max-w-none shrink-0 mx-auto md:mx-0">
                     <PeekCat />
                     <motion.div {...fadeUp} className="relative z-10 bg-white rounded-2xl shadow-xl overflow-hidden">

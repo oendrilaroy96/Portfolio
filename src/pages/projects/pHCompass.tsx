@@ -220,7 +220,7 @@ const PHCompass = () => {
     return (
         <div>
             {/* Hero */}
-            <section className="pt-24 md:pt-28 px-6 xs:px-4 md:px-12 xl:px-24 max-w-7xl mx-auto flex flex-col gap-6">
+            <section className="pt-24 md:pt-28 px-6 xs:px-4 md:px-16 max-w-[1280px] mx-auto flex flex-col gap-6">
                 <Eyebrow>pH Compass · 0→1 Product Design · Feb – Apr 2025</Eyebrow>
                 <Heading level={1} className="md:!leading-[80px]">
                     Designing the First Experience <br /> for a Connected Health Product
@@ -236,7 +236,7 @@ const PHCompass = () => {
                 />
             </motion.div>
             {/* Sidebar + content */}
-            <div className="max-w-7xl mx-auto px-6 xs:px-4 md:px-12 xl:px-24 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-12 xl:gap-20">
+            <div className="max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-12 xl:gap-20">
                 {/* Sidebar */}
                 <aside className="flex flex-col gap-10 pt-8 md:pt-20 pb-6 md:pb-10 lg:sticky lg:top-0 lg:self-start lg:h-fit">
                     <div className="hidden md:flex flex-col gap-3">

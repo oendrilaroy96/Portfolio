@@ -188,7 +188,7 @@ const WorkGrid = ({
       }}
       className={className}
     >
-      <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-x-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
         <div className="flex flex-col gap-10 md:gap-14">
           {left.map((project, i) => (
             <Card

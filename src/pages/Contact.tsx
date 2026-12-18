@@ -53,7 +53,7 @@ const Contact = () => {
     };
 
     return (
-        <div className="min-h-screen px-6 xs:px-4 md:px-10 py-16 md:py-24">
+        <div className="min-h-screen w-full max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 py-16 md:py-24">
             <div className="max-w-xl mx-auto text-center">
                 <h1 className="font-merriweather font-semibold text-3xl xs:text-2xl md:text-5xl text-garden leading-tight">
                     All great ideas are born from a conversation

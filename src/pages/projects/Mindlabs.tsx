@@ -199,7 +199,7 @@ const Mindlabs = () => {
             {/* Hero: a grid-paper band holds the heading; the collage overlaps its bottom edge */}
             {/* transparent: the site-wide grid (and its cursor glow) shows through, same as the homepage */}
             <section className="pb-28 md:pb-[230px]">
-                <div className="pt-10 md:pt-20 px-6 xs:px-4 md:px-12 xl:px-16 max-w-[1400px] mx-auto flex flex-col gap-5 md:gap-6">
+                <div className="pt-10 md:pt-20 px-6 xs:px-4 md:px-16 max-w-[1280px] mx-auto flex flex-col gap-5 md:gap-6">
                     <motion.p {...fadeUp} className="font-grotesk uppercase text-[#6b6962] text-[11px] tracking-[0.15em]">
                         UI/UX Designer · MindLabs · Aug 2025 — Oct 2026
                     </motion.p>
@@ -230,11 +230,11 @@ const Mindlabs = () => {
 
             {/* the cream page starts below the hero; flow-root keeps the collage's negative margin from pulling the cream up */}
             <div className="flow-root">
-            <motion.div {...fadeUp} className="relative z-10 max-w-[1400px] mx-auto px-6 xs:px-4 md:px-12 xl:px-16 -mt-20 md:-mt-[180px]">
+            <motion.div {...fadeUp} className="relative z-10 max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 -mt-20 md:-mt-[180px]">
                 <img src={heroCollage} alt="MindLabs devices, packaging, website, dashboard, standee and brochure" className="w-full h-auto rounded-xl md:rounded-2xl shadow-[0_30px_60px_-34px_rgba(0,0,0,0.45)]" />
             </motion.div>
 
-            <div className="max-w-[1400px] mx-auto px-6 xs:px-4 md:px-12 xl:px-16 grid grid-cols-1 lg:grid-cols-[190px_1fr] gap-8 lg:gap-12">
+            <div className="max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 grid grid-cols-1 lg:grid-cols-[190px_1fr] gap-8 lg:gap-12">
                 <aside className="hidden lg:block pt-20 pb-10 lg:sticky lg:top-0 lg:self-start lg:h-fit">
                     <nav aria-label="Case study sections" className="flex flex-col gap-2.5">
                         <p className="font-grotesk uppercase text-[#6b6962] text-[11px] tracking-[0.15em] mb-1">Contents</p>

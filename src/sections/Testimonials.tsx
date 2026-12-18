@@ -153,10 +153,6 @@ const Arrow = ({ dir }: { dir: 'prev' | 'next' }) => (
 
 const AUTOPLAY_MS = 9000;
 
-// Short quotes get the big headline treatment; long ones step down so the section stays a sensible height.
-const quoteSize = (q: string) =>
-    q.length <= 260 ? 'text-xl md:text-[32px]' : q.length <= 480 ? 'text-lg md:text-[26px]' : 'text-base md:text-[21px] md:leading-[1.55]';
-
 // One big centred quote at a time: orange quote mark, the words, a short rule, who said it,
 // then arrows and pill dots. Slides share one grid cell, so the box is as tall as the longest
 // quote and nothing jumps while they cross-fade.
@@ -198,7 +194,7 @@ const Testimonials = () => {
     if (len === 0) return null;
 
     return (
-        <section id="testimonials" className="relative w-full px-6 xs:px-4 md:px-16 py-10 md:pt-20 md:pb-32 overflow-hidden">
+        <section id="testimonials" className="relative w-full max-w-[1280px] mx-auto px-6 xs:px-4 md:px-16 py-10 md:pt-20 md:pb-32 overflow-hidden">
             <h2 className="text-center font-wilkysta text-4xl xs:text-3xl md:text-[40px] text-spring-sky mb-12 md:mb-14">
                 {len === 1 ? 'What My Client Says' : 'What Clients Say'}
             </h2>
@@ -222,7 +218,7 @@ const Testimonials = () => {
                                 aria-hidden={!active}
                                 className={`col-start-1 row-start-1 flex flex-col items-center transition-opacity duration-500 ${active ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
                             >
-                                <blockquote className={`font-sans font-medium text-[#1b2038] leading-[1.45] tracking-[-0.01em] text-balance ${quoteSize(t.quote)}`}>
+                                <blockquote className="font-sans font-medium text-[#6b7088] text-[20px] leading-[1.6] text-balance">
                                     {t.quote}
                                 </blockquote>
                                 <span className="mt-10 md:mt-12 block h-[3px] w-20 md:w-[72px] rounded-full bg-[#5b3df5]" aria-hidden="true" />
