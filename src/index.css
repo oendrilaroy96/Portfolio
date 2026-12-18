@@ -1,0 +1,124 @@
+/* Fonts: Fraunces (display) and Manrope (body) load from index.html. */
+.font-fraunces { font-family: 'Fraunces', Georgia, serif; font-weight: 300; }
+.font-fraunces-semibold { font-family: 'Fraunces', Georgia, serif; font-weight: 600; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* "What I Do" overlapping stack — desktop/tablet only */
+@media (min-width: 768px) {
+  /* All cards forced to the same (largest) height */
+  .wid-equal-card {
+    height: 300px;
+  }
+  /* Absolute-positioned stage the cards spread within */
+  .wid-stage {
+    position: relative;
+    height: 400px;
+  }
+}
+
+.background {
+  position: relative;
+  background-color: #FAF9F6;
+  background-image: url('./assets/paper-relief.jpg'), url('./assets/paper-texture.jpg');
+  background-size: 1480px 1110px, 1058px 1480px;
+  background-blend-mode: multiply, normal;
+}
+
+/* Case study pages: warm paper, a cream base with fine fibre grain. */
+.paper {
+  background-color: #FAF9F6;
+  background-image: url('./assets/paper-relief.jpg'), url('./assets/paper-texture.jpg');
+  background-size: 1480px 1110px, 1058px 1480px;
+  background-blend-mode: multiply, normal;
+}
+
+/* Hero typewriter headline — a plain on/off blink (no fade, no scale), kept
+   slow and minimal so it reads as a cursor, not a decoration. */
+@keyframes typewriter-blink {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.85em;
+  margin-left: 3px;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  animation: typewriter-blink 1s step-start infinite;
+}
+
+/* Scoped grid background for the About page collage (Framer reference uses a
+   full grid, not just vertical stripes, on this page only). */
+.about-bg {
+  background-color: #FAF6EF;
+  background-size: 32px 32px;
+  background-image:
+    repeating-linear-gradient(to right, #FFEFEe, #FFEFEe 1.6px, transparent 1.6px, transparent 32px),
+    repeating-linear-gradient(to bottom, #FFEFEe, #FFEFEe 1.6px, transparent 1.6px, transparent 32px);
+}
+
+/* Hero cat (SittingCat): gentle tail swish and blink */
+.sitting-cat__tail { transform-box: view-box; transform-origin: 4.5px -1.2px; animation: cat-tail 3.2s ease-in-out infinite; }
+.sitting-cat__eyes { transform-box: view-box; transform-origin: 0 -21.7px; animation: cat-blink 4.5s infinite; }
+@keyframes cat-tail { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+@keyframes cat-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { .sitting-cat__tail, .sitting-cat__eyes { animation: none; } }
+
+/* ---------- cat paw on primary buttons (see design-system/catPaw.ts) ---------- */
+.cp { --cp-press: 0; --cp-lift: 0; }
+.cp .cp__btn {
+  position: relative;
+  z-index: 2;
+  transition-property: background-color, color, opacity;
+  /* raised look: a darker edge under the button that shrinks when it is pressed */
+  box-shadow: 0 calc(4px - var(--cp-press) * 3px) 0 #9A523C, 0 10px 18px -12px rgb(0 0 0 / 0.35);
+  transform: translateY(calc(var(--cp-press) * 3px - var(--cp-lift) * 5px)) rotate(calc(var(--cp-lift) * -1.5deg));
+}
+.cp .cp__btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #9A523C; }
+.cp__svg {
+  position: absolute;
+  left: -120px;
+  top: -120px;
+  width: calc(100% + 240px);
+  height: calc(100% + 240px);
+  pointer-events: none;
+  overflow: visible;
+}
+.cp__svg--back { z-index: 1; }
+.cp__svg--front { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .cp__svg { display: none; } }
+
+/* cat peeking over the About photo: tail tip sways */
+.peek-cat__tail { transform-box: view-box; transform-origin: 10.6px -18px; animation: peek-tail 3.4s ease-in-out infinite; }
+@keyframes peek-tail { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { .peek-cat__tail { animation: none; } }
+
+/* While the intro plays, the homepage cat waits; the intro cat lands on its chair, then hands over. */
+[data-intro='on'] [data-travel-cat] { opacity: 0 !important; }
+
+/* A pin dropping onto the "mark your spot" map. */
+@keyframes pin-drop {
+    0% { transform: translateY(-34px); opacity: 0; }
+    55% { transform: translateY(0); opacity: 1; }
+    75% { transform: translateY(-5px); }
+    100% { transform: translateY(0); }
+}
+.pin-drop { animation: pin-drop 0.55s cubic-bezier(0.3, 0, 0.5, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pin-drop { animation: none; } }
+
+/* The globe on the hero desk wobbles when the pointer is over it. */
+@keyframes globe-shake {
+    0%, 100% { transform: rotate(0deg) translateX(0); }
+    15% { transform: rotate(-3deg) translateX(-0.5px); }
+    35% { transform: rotate(2.6deg) translateX(0.5px); }
+    55% { transform: rotate(-1.8deg); }
+    75% { transform: rotate(1.2deg); }
+}
+.globe-shake { opacity: 0; transform-origin: 50% 90%; }
+.group:hover > span > .globe-shake { opacity: 1; animation: globe-shake 0.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .group:hover > span > .globe-shake { animation: none; } }
